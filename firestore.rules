@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Workout Validation
+    function isValidWorkout(data) {
+      return data.userId == request.auth.uid &&
+             data.type in ['Run', 'Walk', 'Gym', 'Cycle', 'Yoga', 'Other'] &&
+             data.duration is number && data.duration > 0 && data.duration <= 1440 &&
+             data.calories is number && data.calories >= 0 && data.calories <= 10000 &&
+             data.timestamp is timestamp &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000));
+    }
+
+    match /workouts/{workoutId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && 
+                      isValidWorkout(request.resource.data) &&
+                      request.resource.data.timestamp == request.time;
+      
+      allow update: if isSignedIn() && 
+                      isOwner(resource.data.userId) &&
+                      isValidWorkout(request.resource.data) &&
+                      request.resource.data.userId == resource.data.userId &&
+                      request.resource.data.timestamp == resource.data.timestamp;
+      
+      allow delete: if isSignedIn() && isOwner(resource.data.userId);
+    }
+  }
+}

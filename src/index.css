@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-volt: #DFFF00;
+  --color-nike-black: #000000;
+  --color-nike-gray: #1a1a1a;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-nike-black);
+  color: white;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nike-button {
+  @apply bg-volt text-black font-black uppercase tracking-tighter px-6 py-3 transition-transform active:scale-95 disabled:opacity-50;
+}
+
+.nike-card {
+  @apply bg-nike-gray border border-white/5 p-4;
+}
+
+.nike-label {
+  @apply text-[10px] uppercase font-bold tracking-widest text-white/40 mb-1;
+}
+
+.nike-value {
+  @apply text-3xl font-black italic tracking-tighter uppercase;
+}
